@@ -68,6 +68,35 @@ body[data-theme="rose"]{
   --hint-bg:#F2B9CE; --hint-text:#3B0C22;
 }
 
+/* ===== Overlay palettes (match the Bare Minimum Brigade overlays) =====
+   Pick one directly, or pick "Match overlay" in the gear menu to follow
+   whatever palette the overlays are set to. */
+body[data-theme="stationery"]{
+  --panel:#3F6676; --deep:#2B4A58; --accent:#F8BC4A; --text:#FFF7E6;
+  --reveal:#CFE6EE; --win:#FFE1A8; --tile-edge:#2F5262; --win-edge:#EC7141;
+  --hint-bg:#4F7686; --hint-text:#FFF7E6;
+}
+body[data-theme="checkin"]{
+  --panel:#001D3D; --deep:#000814; --accent:#FFC300; --text:#EEF5FB;
+  --reveal:#EEF5FB; --win:#FFD60A; --tile-edge:#003566; --win-edge:#FFC300;
+  --hint-bg:#003566; --hint-text:#EEF5FB;
+}
+body[data-theme="summer"]{
+  --panel:#023047; --deep:#011824; --accent:#FFB703; --text:#F3FAFD;
+  --reveal:#8ECAE6; --win:#FB8500; --tile-edge:#0B4A6B; --win-edge:#C46700;
+  --hint-bg:#0B4A6B; --hint-text:#F3FAFD;
+}
+body[data-theme="earth"]{
+  --panel:#283618; --deep:#1C2611; --accent:#DDA15E; --text:#FEFAE0;
+  --reveal:#FEFAE0; --win:#DDA15E; --tile-edge:#3A4A22; --win-edge:#BC6C25;
+  --hint-bg:#606C38; --hint-text:#FEFAE0;
+}
+body[data-theme="redblue"]{
+  --panel:#003049; --deep:#00223A; --accent:#669BBC; --text:#FDF0D5;
+  --reveal:#FDF0D5; --win:#FDF0D5; --tile-edge:#0B4A6E; --win-edge:#780000;
+  --hint-bg:#0B4A6E; --hint-text:#FDF0D5;
+}
+
 *{box-sizing:border-box;margin:0;padding:0}
 html{background:transparent}
 body{background:transparent;color:var(--text);font-family:var(--body);padding:16px}
@@ -159,6 +188,32 @@ body[data-layout="wide"] .board{
 }
 body[data-layout="wide"][data-board="off"] .panel{width:560px;grid-template-columns:1fr}
 
+/* Layout: fit spot fills the whole browser source (made for the 655 x 285 Word Scramble spot
+   in the overlays). Size the OBS source to the spot and pick "Fit spot" in the gear menu,
+   or add ?layout=fit to the source's address. Size options don't apply in this layout. */
+body[data-layout="fit"]{padding:0;height:100vh;overflow:hidden}
+html:has(body[data-layout="fit"]){height:100%}
+body[data-layout="fit"] .panel{
+  zoom:1;width:100vw;height:100vh;border-radius:10px;box-shadow:none;
+  display:grid;grid-template-columns:minmax(0,1fr) 190px;gap:20px;align-items:start;
+  padding:16px 24px;
+}
+body[data-layout="fit"][data-board="off"] .panel{grid-template-columns:minmax(0,1fr)}
+body[data-layout="fit"] .game{min-width:0}
+body[data-layout="fit"] .tiles{margin:12px 0 10px;gap:6px}
+body[data-layout="fit"] .tile{flex:0 1 50px;max-width:50px;font-size:min(32px, calc(400px / var(--n, 8) * .6))}  /* long words shrink to fit */
+body[data-layout="fit"] .scramble{margin:-2px 0 10px}
+body[data-layout="fit"] .status{margin-top:8px}
+body[data-layout="fit"] .board{
+  margin-top:0;padding-top:0;border-top:0;align-self:stretch;
+  display:flex;flex-direction:column;justify-content:flex-start;
+  border-left:2px dashed color-mix(in srgb, var(--accent) 40%, transparent);padding-left:18px;
+}
+body[data-layout="fit"] .board h2{font-family:var(--display);font-size:22px;letter-spacing:.5px;margin-bottom:8px}   /* same size as "Guess the word" */
+body[data-layout="fit"] .board li{font-size:14px;padding:1px 0}
+body[data-layout="fit"] .gear{top:10px;right:10px}
+body[data-layout="fit"] .settings{top:44px;right:10px;max-height:calc(100vh - 54px);overflow:auto}
+
 /* Show / hide leaderboard */
 body[data-board="off"] .board{display:none}
 
@@ -181,6 +236,11 @@ body[data-board="off"] .board{display:none}
   box-shadow:0 10px 24px rgba(0,0,0,.35);
 }
 .settings[hidden]{display:none}
+/* Keep the menu inside the browser source; it scrolls if the source is short.
+   (Small and Large sizes zoom the panel, so the limit is adjusted to match.) */
+.settings{max-height:calc(100vh - 60px);overflow:auto;overscroll-behavior:contain}
+body[data-size="small"] .settings{max-height:calc((100vh - 50px) / .8)}
+body[data-size="large"] .settings{max-height:calc((100vh - 75px) / 1.3)}
 .settings .row{margin-bottom:12px}
 .settings .label{display:block;margin-bottom:6px;opacity:.8}
 .seg{display:flex;gap:6px}
@@ -199,7 +259,17 @@ body[data-board="off"] .board{display:none}
 .swatch[aria-pressed="true"]{border-color:var(--text)}
 .settings .wordinfo{font-size:13px;opacity:.75;margin:-2px 0 12px}
 .settings .actions{display:flex;gap:6px;margin-top:4px}
+.settings .botinfo{font-size:13px;margin:-6px 0 10px;opacity:.9}
+.settings .botinfo.bad{color:var(--win);opacity:1}
+.settings .test-btn{width:100%;margin-bottom:12px}
 .settings .wide-btn.danger{border-color:color-mix(in srgb, var(--win) 60%, transparent)}
+
+.textin{width:100%;font:inherit;font-weight:800;font-size:15px;padding:6px 10px;border-radius:9px;border:2px solid var(--accent);background:var(--panel);color:var(--text)}
+.textin:focus-visible{outline:3px solid var(--win);outline-offset:2px}
+/* Collab mode: reveal timing comes from the file so both streams match */
+.collabinfo{display:none}
+body[data-collab="on"] .collabinfo{display:block;opacity:1;font-weight:800}
+body[data-collab="on"] .reveal-sec{display:none}
 
 @media (prefers-reduced-motion:reduce){.tile.won{animation:none}.gear{transition:none}}
 </style>
@@ -233,7 +303,7 @@ body[data-board="off"] .board{display:none}
     <div class="row">
       <span class="label">Layout</span>
       <div class="seg" data-key="layout">
-        <button data-val="tall">Tall panel</button><button data-val="wide">Wide bar</button>
+        <button data-val="tall">Tall panel</button><button data-val="wide">Wide bar</button><button data-val="fit">Fit spot</button>
       </div>
     </div>
     <div class="row">
@@ -283,7 +353,19 @@ body[data-board="off"] .board{display:none}
         <button id="shufUp" aria-label="More seconds">+</button>
       </div>
     </div>
+    <div class="row">
+      <label class="label" for="chanInput">Twitch channel</label>
+      <input class="textin" id="chanInput" type="text" autocomplete="off" spellcheck="false">
+    </div>
+    <div class="row">
+      <label class="label" for="collabInput">Collab code (same code on both streams; leave empty to play solo)</label>
+      <input class="textin" id="collabInput" type="text" autocomplete="off" spellcheck="false">
+    </div>
+    <button class="wide-btn test-btn" id="saveSetup">Save and restart</button>
+    <p class="wordinfo collabinfo" id="collabinfo"></p>
     <p class="wordinfo" id="wordinfo">Word list: built-in</p>
+    <p class="botinfo" id="botinfo">Firebot: nothing sent yet</p>
+    <button class="wide-btn test-btn" id="testBot">Send a test win to Firebot</button>
     <div class="actions">
       <button class="wide-btn danger" id="resetBoard">Reset leaderboard</button>
       <button class="wide-btn" id="done">Done</button>
@@ -292,10 +374,25 @@ body[data-board="off"] .board{display:none}
 </div>
 <script>
 /* ================== SETTINGS: edit these ================== */
-const CHANNEL = "your_channel_name";     // your Twitch channel, lowercase, no #
+const params = new URLSearchParams(location.search);
+// Channel and collab code typed into the gear menu (saved in OBS, so they work with "Local file").
+const SETUP_STORE = "wordscramble-setup";
+let SETUP = {}; try { SETUP = JSON.parse(localStorage.getItem(SETUP_STORE) || "{}"); } catch(e){ SETUP = {}; }
+// Your Twitch channel, lowercase, no #. Other streamers can type theirs in the gear menu instead
+// of editing this. (An address ending in ?channel=name also works, and wins over the gear menu.)
+const CHANNEL = (params.get("channel") || SETUP.channel || "").toLowerCase().replace(/^#/, "").trim();
+
+// COLLAB MODE: two streams play the same word at the same time (Stream Together with Shared Chat).
+// Turn it on by typing the same code into "Collab code" in BOTH gear menus, or by adding
+// ?collab=anycode to both OBS source addresses, or by typing the code here. Both streams need the same file version, the same word sheet,
+// and the same two numbers below.
+const COLLAB_CODE = "";
+const COLLAB_ROUND_SEC = 300;            // each word gets this long, including PAUSE_BETWEEN_WORDS_SEC at the end
+const COLLAB_REVEAL_SEC = 40;            // seconds between letter reveals in collab mode
 const REVEAL_EVERY_SEC = 40;             // a new letter appears this often; the last letter is never revealed
 const PAUSE_BETWEEN_WORDS_SEC = 8;       // how long the answer stays up before the next word
 const LEADERBOARD_SIZE = 3;
+const LEADERBOARD_SIZE_FIT = 10;           // how many names show in the "Fit spot" layout
 const IGNORE_USERS = ["firebot", "nightbot", "streamelements", "sery_bot"]; // bots that should never win (lowercase)
 // Optional: Firebot preset effect list to run when someone wins (chat shout-out, currency, sound).
 // Leave "" to skip. See setup notes for how to get this ID.
@@ -337,7 +434,9 @@ camera laptop keyboard monitor headset joystick
 
 /* ================== GAME ================== */
 const $ = id => document.getElementById(id);
-const params = new URLSearchParams(location.search);
+const COLLAB = (params.has("collab") ? params.get("collab")
+  : ("collab" in SETUP ? SETUP.collab : COLLAB_CODE) || "").trim().toLowerCase();
+if (COLLAB) document.body.dataset.collab = "on";
 const STORE = "wordhunt-board-" + CHANNEL;
 if (params.has("reset")) { try { localStorage.removeItem(STORE); } catch(e){} }
 
@@ -361,6 +460,7 @@ function nextFromBag(){
 function render(state){
   const t = $("tiles");
   t.innerHTML = "";
+  t.style.setProperty("--n", word.length);
   [...word].forEach((ch, i) => {
     const d = document.createElement("div");
     d.className = "tile";
@@ -372,7 +472,7 @@ function render(state){
 }
 
 function renderBoard(){
-  const top = Object.values(board).sort((a,b) => b.wins - a.wins).slice(0, LEADERBOARD_SIZE);
+  const top = Object.values(board).sort((a,b) => b.wins - a.wins).slice(0, style.layout === "fit" ? LEADERBOARD_SIZE_FIT : LEADERBOARD_SIZE);
   $("board").innerHTML = top.length
     ? top.map((p,i) => `<li><span><b>${i+1}</b>${escapeHtml(p.name)}</span><span class="wins">${p.wins}</span></li>`).join("")
     : `<li class="empty">First correct guess takes the top spot.</li>`;
@@ -385,6 +485,7 @@ function reshuffleSeconds(){ const n = Math.round(Number(style.reshuffleSec)); r
 function stopReshuffle(){ clearInterval(reshuffleTimer); reshuffleTimer = null; }
 function startReshuffle(){
   stopReshuffle();
+  if (COLLAB) return;   // collab mode reshuffles on the shared clock (see collabTick)
   if (!roundOpen || style.scramble !== "on" || style.reshuffle !== "on") return;
   reshuffleTimer = setInterval(() => {
     if (!roundOpen) return stopReshuffle();
@@ -398,11 +499,11 @@ function renderScramble(letters){
   $("scramble").innerHTML = letters.map(ch => `<span>${ch.toUpperCase()}</span>`).join("");
 }
 
-function scrambleOf(w){
+function scrambleOf(w, rand = Math.random){
   const letters = [...w];
   for (let tries = 0; tries < 10; tries++) {
     for (let i = letters.length - 1; i > 0; i--) {
-      const j = Math.floor(Math.random() * (i + 1));
+      const j = Math.floor(rand() * (i + 1));
       [letters[i], letters[j]] = [letters[j], letters[i]];
     }
     if (letters.join("") !== w) break;   // avoid showing the answer in order
@@ -426,6 +527,7 @@ function stopTimers(){
 
 function scheduleReveal(){
   stopTimers();
+  if (COLLAB) return;                   // collab mode reveals on the shared clock (see collabTick)
   if (style.reveal === "off") return;   // timed reveals turned off in the gear menu
   if (hiddenCount() <= 1) return;   // last letter stays hidden; wait as long as it takes
   const secs = revealSeconds();
@@ -469,10 +571,12 @@ function endRound(winner){
   $("status").textContent = `${winner} got it!`;
   renderBoard();
   notifyFirebot(winner, word, board[key].wins);
+  if (COLLAB) { collabResult = { winner }; return; }   // the shared clock starts the next word
   setTimeout(newRound, PAUSE_BETWEEN_WORDS_SEC * 1000);
 }
 
-function checkGuess(user, msg){
+function checkGuess(user, msg, tags = {}){
+  if (COLLAB) return collabGuess(user, msg, tags);
   if (!roundOpen) return;
   if (IGNORE_USERS.includes(user.toLowerCase())) return;
   const words = msg.toLowerCase().replace(/[^a-z\s]/g, " ").split(/\s+/);
@@ -482,12 +586,41 @@ function checkGuess(user, msg){
 function notifyFirebot(username, answer, wins){
   notifyStreamerbot(username, answer, wins);
   notifyMixItUp(username, answer, wins);
-  if (!FIREBOT_PRESET_LIST_ID) return;
-  fetch(FIREBOT_API + FIREBOT_PRESET_LIST_ID, {
+  if (!FIREBOT_PRESET_LIST_ID) { setBotInfo("Firebot: no preset ID set in the file", true); return; }
+  const id = FIREBOT_PRESET_LIST_ID.trim();
+  const time = () => new Date().toLocaleTimeString([], {hour:"numeric", minute:"2-digit", second:"2-digit"});
+  fetch(FIREBOT_API + id, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ username, args: { username, word: answer, wins: String(wins) } })
-  }).catch(() => {}); // the overlay keeps working even if Firebot isn't reachable
+  })
+  .then(r => r.ok
+    ? setBotInfo(`Firebot: sent ${username}'s win at ${time()} (preset ${id.slice(0,8)}…)`)
+    : setBotInfo(`Firebot answered with error ${r.status} at ${time()}. Check the preset ID (${id.slice(0,8)}…).`, true))
+  .catch(() => sendFirebotBackup(id, username, answer, wins, time));
+  // the overlay keeps working even if Firebot isn't reachable
+}
+
+/* Backup method. OBS's built-in browser can block the normal request above, even when
+   Chrome allows it. This sends the same information as a plain form, which browsers
+   send without the extra permission check. The browser can't read Firebot's reply this way,
+   so the status line can only say it was sent. */
+function sendFirebotBackup(id, username, answer, wins, time){
+  const form = new URLSearchParams();
+  form.set("username", username);
+  form.set("args[username]", username);
+  form.set("args[word]", answer);
+  form.set("args[wins]", String(wins));
+  fetch(FIREBOT_API + id, { method: "POST", mode: "no-cors", body: form })
+    .then(() => setBotInfo(`Firebot: sent ${username}'s win at ${time()} using the backup method`))
+    .catch(err => setBotInfo(`Firebot: couldn't connect at ${time()} (${err.message}). Is Firebot running?`, true));
+}
+
+/* Shows the result of the last message to Firebot in the gear menu. */
+function setBotInfo(text, bad){
+  const el = $("botinfo");
+  el.textContent = text;
+  el.classList.toggle("bad", !!bad);
 }
 
 /* Streamer.bot: connects to its WebSocket Server, runs the action, then disconnects. */
@@ -535,6 +668,140 @@ function notifyMixItUp(username, answer, wins){
   }).catch(() => {});
 }
 
+/* ================== COLLAB MODE ==================
+   Both overlays work out the word, the reveals and the scramble from the clock and the
+   collab code, so they match without talking to each other. With Shared Chat, both see
+   every guess, and the winner is whoever Twitch stamped first. */
+let collabSlot = null;        // which round we're on (counted from the clock)
+let collabResult = null;      // null while playing, {winner} or {winner:null} once the round ends
+let collabTimer = null, collabShuffleIdx = -1, revealOrder = [];
+let pendingWin = null, pendingTimer = null;
+let clockOffset = null;       // Twitch's clock minus this computer's clock, in ms
+
+// Keeps both overlays on Twitch's clock, even if a computer's clock is a little off.
+// A message can't arrive before Twitch stamped it, so the largest gap seen is the closest guess.
+function noteServerTime(ts){
+  const o = ts - Date.now();
+  if (!isFinite(o) || Math.abs(o) > 10 * 60 * 1000) return;
+  if (clockOffset === null || o > clockOffset) clockOffset = o;
+}
+function nowMs(){ return Date.now() + (clockOffset || 0); }
+
+function hashStr(s){ let h = 2166136261; for (const c of s) { h ^= c.charCodeAt(0); h = Math.imul(h, 16777619); } return h >>> 0; }
+function seeded(seedText){   // repeatable random numbers: same seed, same sequence on every computer
+  let a = hashStr(seedText);
+  return () => { a = (a + 0x6D2B79F5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+}
+function seededShuffle(list, rand){
+  const a = [...list];
+  for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(rand() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; }
+  return a;
+}
+function sortedWords(){ return [...activeWords].sort(); }   // sheet row order doesn't matter, only which words are in it
+function listCheckCode(){ return hashStr(sortedWords().join(",")).toString(16).toUpperCase().padStart(8, "0").slice(0, 4); }
+
+function collabWordFor(slot){
+  const list = sortedWords(), n = list.length;
+  const cycle = Math.floor(slot / n);                    // every word once per cycle, no repeats
+  return seededShuffle(list, seeded(COLLAB + ":cycle:" + cycle))[slot % n];
+}
+
+const roundMs = () => COLLAB_ROUND_SEC * 1000;
+const playMs = () => Math.max(30, COLLAB_ROUND_SEC - PAUSE_BETWEEN_WORDS_SEC) * 1000;
+const fmtTime = ms => { const s = Math.max(0, Math.ceil(ms / 1000)); return Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0"); };
+
+function startCollabSlot(slot){
+  collabSlot = slot;
+  collabResult = null;
+  pendingWin = null; clearTimeout(pendingTimer); pendingTimer = null;
+  word = collabWordFor(slot);
+  revealOrder = seededShuffle([...word].map((_, i) => i), seeded(COLLAB + ":reveal:" + slot));
+  shown = [...word].map(() => false);
+  shown[revealOrder[0]] = true;                           // first letter shows right away
+  collabShuffleIdx = -1;
+  roundOpen = true;
+  $("scramble").classList.remove("fading");
+  $("status").className = "status";
+  $("status").textContent = `${word.length} letters`;
+  render();
+}
+
+function collabTick(){
+  const t = nowMs();
+  const slot = Math.floor(t / roundMs());
+  if (slot !== collabSlot) startCollabSlot(slot);
+  const elapsed = t - slot * roundMs();
+
+  if (roundOpen) {
+    // Time's up and nobody got it (wait if a winning guess is still being checked)
+    if (elapsed >= playMs() && !pendingWin) {
+      roundOpen = false;
+      collabResult = { winner: null };
+      render("won");
+      renderScramble([]);
+    } else {
+      // Letter reveals: one more every COLLAB_REVEAL_SEC, never the last letter
+      const want = style.reveal === "off" ? 1 : Math.min(word.length - 1, 1 + Math.floor(elapsed / (COLLAB_REVEAL_SEC * 1000)));
+      const have = shown.filter(Boolean).length;
+      if (want > have) {
+        revealOrder.slice(0, want).forEach(i => shown[i] = true);
+        render();
+        $("status").textContent = hiddenCount() === 1 ? "One letter left" : "New letter revealed";
+      }
+      // Scrambled hint, reshuffled on the shared clock
+      const idx = style.reshuffle === "on" ? Math.floor(elapsed / (reshuffleSeconds() * 1000)) : 0;
+      if (idx !== collabShuffleIdx) {
+        const first = collabShuffleIdx === -1;
+        collabShuffleIdx = idx;
+        const letters = scrambleOf(word, seeded(COLLAB + ":scramble:" + slot + ":" + idx));
+        if (first || style.scramble !== "on") renderScramble(letters);
+        else {
+          $("scramble").classList.add("fading");
+          setTimeout(() => { if (roundOpen && collabSlot === slot) renderScramble(letters); $("scramble").classList.remove("fading"); }, 600);
+        }
+      }
+      // Meter: time to the next letter, or time left in the round once only one letter is hidden
+      const revealMs = COLLAB_REVEAL_SEC * 1000;
+      const frac = (style.reveal === "on" && hiddenCount() > 1) ? (elapsed % revealMs) / revealMs : elapsed / playMs();
+      $("meter").style.width = Math.min(100, frac * 100) + "%";
+    }
+  }
+
+  if (!roundOpen && collabResult) {
+    const left = roundMs() - elapsed;
+    $("status").className = "status win";
+    $("status").textContent = collabResult.winner
+      ? `${collabResult.winner} got it! Next word in ${fmtTime(left)}`
+      : `Nobody got it. Next word in ${fmtTime(left)}`;
+    $("meter").style.width = "0%";
+  }
+}
+
+function collabGuess(user, msg, tags){
+  if (!roundOpen) return;
+  if (IGNORE_USERS.includes(user.toLowerCase())) return;
+  const words = msg.toLowerCase().replace(/[^a-z\s]/g, " ").split(/\s+/);
+  if (!words.includes(word)) return;
+  const start = collabSlot * roundMs();
+  const ts = Number(tags["tmi-sent-ts"]) || nowMs();
+  if (ts < start || ts >= start + playMs()) return;       // guess belongs to another round
+  // Chat can arrive slightly out of order, so collect correct guesses for a moment
+  // and award the one Twitch stamped first. Both overlays pick the same person.
+  if (!pendingWin || ts < pendingWin.ts) pendingWin = { user, ts };
+  if (!pendingTimer) {
+    const slot = collabSlot;
+    pendingTimer = setTimeout(() => {
+      const p = pendingWin; pendingWin = null; pendingTimer = null;
+      if (p && roundOpen && collabSlot === slot) endRound(p.user);
+    }, 1500);
+  }
+}
+
+function startGame(){
+  if (!COLLAB) return newRound();
+  if (!collabTimer) { collabTimer = setInterval(collabTick, 250); collabTick(); }
+}
+
 /* ================== TWITCH CHAT (read-only, no login needed) ================== */
 function connect(){
   const ws = new WebSocket("wss://irc-ws.chat.twitch.tv:443");
@@ -548,11 +815,12 @@ function connect(){
     e.data.split("\r\n").forEach(line => {
       if (!line) return;
       if (line.startsWith("PING")) { ws.send("PONG :tmi.twitch.tv"); return; }
-      if (line.includes(" 366 ") && !word) newRound();   // joined channel: start the first word
+      if (line.includes(" 366 ") && !word) startGame();   // joined channel: start the first word
       const m = line.match(/^(?:@(\S+) )?:(\w+)!\S+ PRIVMSG #\S+ :(.*)$/);
       if (!m) return;
       const tags = Object.fromEntries((m[1] || "").split(";").map(kv => kv.split("=")));
-      checkGuess(tags["display-name"] || m[2], m[3]);
+      if (tags["tmi-sent-ts"]) noteServerTime(Number(tags["tmi-sent-ts"]));
+      checkGuess(tags["display-name"] || m[2], m[3], tags);
     });
   };
   ws.onclose = () => {
@@ -571,10 +839,25 @@ const THEMES = {
   halloween: { name:"Halloween", colors:["#1A1210","#FF7A1A"] },
   rose:      { name:"Rose",      colors:["#FFE6EF","#C2185B"] },
   rosedark:  { name:"Dark Rose", colors:["#7A0F3C","#FFC2D8"] },
+  // Overlay palettes
+  stationery:{ name:"Stationery",            colors:["#3F6676","#F8BC4A"] },
+  checkin:   { name:"Check-in Navy & Gold",  colors:["#001D3D","#FFC300"] },
+  summer:    { name:"Refreshing Summer Fun", colors:["#023047","#FFB703"] },
+  earth:     { name:"Earth",                 colors:["#283618","#DDA15E"] },
+  redblue:   { name:"Red & Blue",            colors:["#003049","#669BBC"] },
+  overlay:   { name:"Match overlay (follows the overlay palette)", colors:["#3F6676","#EC7141","#227C9D","#F8BC4A"] },
 };
+/* "Match overlay" reads the palette saved by the overlay, logo and label files. */
+const OVERLAY_KEY = "bmb-overlay-palette";
+function overlayPalette(){
+  let p = null; try { p = localStorage.getItem(OVERLAY_KEY); } catch(e){}
+  return ["stationery","checkin","summer","earth","redblue"].includes(p) ? p : "stationery";
+}
+window.addEventListener("storage", e => { if (e.key === OVERLAY_KEY && style.theme === "overlay") applyStyle(); });
 const STYLE_STORE = "wordhunt-style-" + CHANNEL;
 const style = { theme:"lavender", size:"medium", layout:"tall", board:"on", scramble:"off", hintSize:26, reshuffle:"off", reshuffleSec:20, reveal:"on", revealSec:REVEAL_EVERY_SEC };
 try { Object.assign(style, JSON.parse(localStorage.getItem(STYLE_STORE) || "{}")); } catch(e){}
+if (["tall","wide","fit"].includes(params.get("layout"))) style.layout = params.get("layout");   // ?layout=fit
 
 const swatchBox = $("swatches");
 Object.entries(THEMES).forEach(([key, t]) => {
@@ -583,7 +866,9 @@ Object.entries(THEMES).forEach(([key, t]) => {
   b.dataset.val = key;
   b.title = t.name;
   b.setAttribute("aria-label", t.name + " colors");
-  b.style.background = `linear-gradient(135deg, ${t.colors[0]} 50%, ${t.colors[1]} 50%)`;
+  b.style.background = t.colors.length > 2
+    ? `conic-gradient(${t.colors.map((c,i,a) => `${c} ${i*100/a.length}% ${(i+1)*100/a.length}%`).join(",")})`
+    : `linear-gradient(135deg, ${t.colors[0]} 50%, ${t.colors[1]} 50%)`;
   b.onclick = () => setStyle("theme", key);
   swatchBox.appendChild(b);
 });
@@ -595,6 +880,7 @@ function setStyle(key, val){
   style[key] = val; applyStyle();
   if ((key === "reveal" || key === "revealSec") && roundOpen) scheduleReveal();   // apply right away
   if (key === "hintSize") showHintSize();
+  if (key === "layout") renderBoard();
   if (key === "scramble" || key === "reshuffle" || key === "reshuffleSec") startReshuffle();
 }
 
@@ -626,6 +912,7 @@ $("shufInput").value = reshuffleSeconds();
 
 function applyStyle(){
   Object.entries(style).forEach(([k,v]) => document.body.dataset[k] = v);
+  if (style.theme === "overlay") document.body.dataset.theme = overlayPalette();
   swatchBox.querySelectorAll(".swatch").forEach(b => b.setAttribute("aria-pressed", b.dataset.val === style.theme));
   document.querySelectorAll(".seg").forEach(seg => {
     seg.querySelectorAll("button").forEach(b => b.setAttribute("aria-pressed", b.dataset.val === style[seg.dataset.key]));
@@ -640,7 +927,19 @@ function toggleSettings(open){
 }
 $("gear").onclick = () => toggleSettings($("settings").hidden);
 $("done").onclick = () => toggleSettings(false);
+$("testBot").onclick = () => { setBotInfo("Firebot: sending test…"); notifyFirebot("TestUser", "garden", 1); };
 document.addEventListener("keydown", e => { if (e.key === "Escape") toggleSettings(false); });
+
+/* Channel and collab code from the gear menu. Saving restarts the overlay so it joins the right chat. */
+$("chanInput").value = CHANNEL;
+$("collabInput").value = COLLAB;
+$("saveSetup").onclick = () => {
+  const channel = $("chanInput").value.trim().toLowerCase().replace(/^#/, "");
+  const collab = $("collabInput").value.trim().toLowerCase();
+  try { localStorage.setItem(SETUP_STORE, JSON.stringify({ channel, collab })); } catch(e){}
+  location.reload();
+};
+["chanInput","collabInput"].forEach(id => $(id).addEventListener("keydown", e => { if (e.key === "Enter") $("saveSetup").click(); }));
 
 let resetArmed = null;
 $("resetBoard").onclick = () => {
@@ -682,6 +981,7 @@ function useWords(list, source){
 function updateWordInfo(){
   let text = `Word list: ${activeWords.length} words from ${wordSource}`;
   if (lastSheetCheck) text += `, checked ${lastSheetCheck.toLocaleTimeString([], {hour:"numeric", minute:"2-digit"})}`;
+  if (COLLAB) text += `. List check: ${listCheckCode()} (should match your partner's)`;
   $("wordinfo").textContent = text;
 }
 
@@ -716,11 +1016,13 @@ if (WORDS_SHEET_URL) {
   setInterval(loadSheet, SHEET_CHECK_EVERY_SEC * 1000);
 }
 updateWordInfo();
+if (COLLAB) $("collabinfo").textContent =
+  `Collab mode on (code "${COLLAB}"): a new word every ${fmtTime(COLLAB_ROUND_SEC * 1000)}, a letter every ${COLLAB_REVEAL_SEC} seconds.`;
 
 applyStyle();
 renderBoard();
 if (CHANNEL === "your_channel_name") {
-  $("status").textContent = "Set CHANNEL at the top of this file";
+  $("status").textContent = "Set your Twitch channel in the gear menu";
 } else {
   loadSheet().finally(connect);   // try the sheet first so the first word comes from it
 }
