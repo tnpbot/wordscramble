@@ -50,7 +50,7 @@ You don't need a GitHub account, and you don't need to know anything about code.
 2. At the bottom of the menu that opens, click **Download ZIP**.
 3. Your browser saves a file ending in `.zip`, usually in your **Downloads** folder.
 
-The zip holds the game file, this README, and the theme preview pictures. You only need the game file, the one ending in `.html`.
+The zip holds the game file and this README. You only need the game file, the one ending in `.html`.
 
 > [!TIP]
 > Don't right-click the game file in the GitHub file list and choose "Save link as." That saves GitHub's web page, not the game. If you'd rather download only the game file, click its name in the list, then click the **Download raw file** button (a down arrow) near the top right of the file view.
