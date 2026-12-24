@@ -374,13 +374,24 @@ body[data-collab="on"] .reveal-sec{display:none}
 </div>
 <script>
 /* ================== SETTINGS: edit these ================== */
+// Most people set their channel in the gear menu instead (Interact > gear > Twitch channel).
+// This is only used if the gear menu is empty.
+const DEFAULT_CHANNEL = "teamnopants";
+
+// (Don't edit these three lines. They read the channel and collab code from the gear menu.)
 const params = new URLSearchParams(location.search);
-// Channel and collab code typed into the gear menu (saved in OBS, so they work with "Local file").
 const SETUP_STORE = "wordscramble-setup";
-let SETUP = {}; try { SETUP = JSON.parse(localStorage.getItem(SETUP_STORE) || "{}"); } catch(e){ SETUP = {}; }
-// Your Twitch channel, lowercase, no #. Other streamers can type theirs in the gear menu instead
-// of editing this. (An address ending in ?channel=name also works, and wins over the gear menu.)
-const CHANNEL = (params.get("channel") || SETUP.channel || "").toLowerCase().replace(/^#/, "").trim();
+let SETUP = {}; try { SETUP = JSON.parse(localStorage.getItem(SETUP_STORE) || "{}") || {}; } catch(e){ SETUP = {}; }
+const CHANNEL = cleanChannel(params.get("channel")) || cleanChannel(SETUP.channel) || cleanChannel(DEFAULT_CHANNEL);
+
+// Accepts "name", "#name", "@name", "Name ", or a twitch.tv link, and returns just "name".
+function cleanChannel(text){
+  let s = String(text || "").trim().toLowerCase();
+  s = s.replace(/^https?:\/\//, "").replace(/^(www\.|m\.)?twitch\.tv\//, "");
+  s = s.split(/[/?#]/).filter(Boolean)[0] || "";    // drop anything after the name in a link
+  s = s.replace(/^[@#]+/, "");
+  return /^[a-z0-9_]{2,25}$/.test(s) && s !== "your_channel_name" ? s : "";
+}
 
 // COLLAB MODE: two streams play the same word at the same time (Stream Together with Shared Chat).
 // Turn it on by typing the same code into "Collab code" in BOTH gear menus, or by adding
@@ -396,7 +407,7 @@ const LEADERBOARD_SIZE_FIT = 10;           // how many names show in the "Fit sp
 const IGNORE_USERS = ["firebot", "nightbot", "streamelements", "sery_bot"]; // bots that should never win (lowercase)
 // Optional: Firebot preset effect list to run when someone wins (chat shout-out, currency, sound).
 // Leave "" to skip. See setup notes for how to get this ID.
-const FIREBOT_PRESET_LIST_ID = "";
+const FIREBOT_PRESET_LIST_ID = "663327cb-0f8f-44f2-b135-c7fba4ae21bd";
 const FIREBOT_API = "http://localhost:7472/api/v1/effects/preset/";
 
 // Optional: Streamer.bot action to run when someone wins. Use the action's exact name. Leave "" to skip.
@@ -412,7 +423,7 @@ const MIXITUP_API = "http://localhost:8911/api/v2/commands/";
 
 // Google Sheet word list. Paste your "Publish to web" CSV link between the quotes.
 // Words go in column A, one per cell. Leave "" to use the built-in list below.
-const WORDS_SHEET_URL = "";
+const WORDS_SHEET_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vRg1mWSR3nyCzKseXRWmDgT96bryMQkdjTz48dU3M-jeFW2QvE8erir4miwzNA-sSsAe_0uJD7IIh6l/pub?gid=1088127994&single=true&output=csv";
 const SHEET_CHECK_EVERY_SEC = 60;        // how often to look for changes in the sheet
 
 // Built-in list: used when no sheet is set, or if the sheet can't be reached.
@@ -803,19 +814,37 @@ function startGame(){
 }
 
 /* ================== TWITCH CHAT (read-only, no login needed) ================== */
+let joinTimer = null;
 function connect(){
-  const ws = new WebSocket("wss://irc-ws.chat.twitch.tv:443");
+  if (!word) $("status").textContent = `Connecting to #${CHANNEL}…`;
+  let ws;
+  try { ws = new WebSocket("wss://irc-ws.chat.twitch.tv:443"); }
+  catch(e) { $("status").textContent = "Can't reach Twitch chat. Retrying…"; setTimeout(connect, 5000); return; }
+  // Twitch doesn't answer at all when a channel name is wrong, so say so after a while.
+  clearTimeout(joinTimer);
+  joinTimer = setTimeout(() => {
+    if (!word) $("status").textContent = `Can't join #${CHANNEL}. Check the name in the gear menu.`;
+  }, 15000);
   ws.onopen = () => {
-    ws.send("CAP REQ :twitch.tv/tags");
+    ws.send("CAP REQ :twitch.tv/tags twitch.tv/commands");
     ws.send("PASS SCHMOOPIIE");
     ws.send("NICK justinfan" + Math.floor(10000 + Math.random() * 80000));
-    ws.send("JOIN #" + CHANNEL.toLowerCase());
+    ws.send("JOIN #" + CHANNEL);
   };
   ws.onmessage = e => {
     e.data.split("\r\n").forEach(line => {
       if (!line) return;
       if (line.startsWith("PING")) { ws.send("PONG :tmi.twitch.tv"); return; }
-      if (line.includes(" 366 ") && !word) startGame();   // joined channel: start the first word
+      if (line.includes(" 366 ")) {                         // joined the channel
+        clearTimeout(joinTimer);
+        if (!word) startGame();                            // start the first word
+        return;
+      }
+      if (line.includes(" NOTICE ") && !word) {           // e.g. a suspended or banned channel
+        const note = line.split(" :").slice(-1)[0];
+        $("status").textContent = `Twitch says: ${note}`;
+        return;
+      }
       const m = line.match(/^(?:@(\S+) )?:(\w+)!\S+ PRIVMSG #\S+ :(.*)$/);
       if (!m) return;
       const tags = Object.fromEntries((m[1] || "").split(";").map(kv => kv.split("=")));
@@ -934,11 +963,19 @@ document.addEventListener("keydown", e => { if (e.key === "Escape") toggleSettin
 $("chanInput").value = CHANNEL;
 $("collabInput").value = COLLAB;
 $("saveSetup").onclick = () => {
-  const channel = $("chanInput").value.trim().toLowerCase().replace(/^#/, "");
+  const typed = $("chanInput").value.trim();
+  const channel = cleanChannel(typed);
+  if (typed && !channel) {
+    $("chanInput").setCustomValidity("Channel names use only letters, numbers and _");
+    $("chanInput").reportValidity();
+    return;
+  }
+  $("chanInput").setCustomValidity("");
   const collab = $("collabInput").value.trim().toLowerCase();
   try { localStorage.setItem(SETUP_STORE, JSON.stringify({ channel, collab })); } catch(e){}
   location.reload();
 };
+$("chanInput").addEventListener("input", () => $("chanInput").setCustomValidity(""));
 ["chanInput","collabInput"].forEach(id => $(id).addEventListener("keydown", e => { if (e.key === "Enter") $("saveSetup").click(); }));
 
 let resetArmed = null;
@@ -1021,7 +1058,7 @@ if (COLLAB) $("collabinfo").textContent =
 
 applyStyle();
 renderBoard();
-if (CHANNEL === "your_channel_name") {
+if (!CHANNEL) {
   $("status").textContent = "Set your Twitch channel in the gear menu";
 } else {
   loadSheet().finally(connect);   // try the sheet first so the first word comes from it

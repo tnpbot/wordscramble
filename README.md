@@ -14,7 +14,11 @@ A hands-off Twitch chat word guessing game for OBS. Viewers type guesses in chat
 ## Contents
 
 - [Requirements](#requirements)
-- [Step 1: Save the file](#step-1-save-the-file)
+- [Step 1: Download the game](#step-1-download-the-game)
+  - [Download the zip file](#download-the-zip-file)
+  - [Unzip it on Windows](#unzip-it-on-windows)
+  - [Unzip it on a Mac](#unzip-it-on-a-mac)
+  - [Move it to a permanent folder](#move-it-to-a-permanent-folder)
 - [Step 2: Add it to OBS and set your channel](#step-2-add-it-to-obs-and-set-your-channel)
 - [Step 3: Set up your word list (optional)](#step-3-set-up-your-word-list-optional)
 - [Step 4: Choose the look and game options](#step-4-choose-the-look-and-game-options)
@@ -36,18 +40,65 @@ A hands-off Twitch chat word guessing game for OBS. Viewers type guesses in chat
 - **A Google account** (optional), for your own live word list
 - **Firebot, Streamer.bot, or Mix It Up** (optional), for chat announcements, sounds, or points
 
-## Step 1: Save the file
+## Step 1: Download the game
 
-Download the game file and put it in a folder you won't move, such as `Documents/Stream Overlays/Word Scramble`. OBS loads it from that location every time.
+You don't need a GitHub account, and you don't need to know anything about code. You'll download everything as one **zip file** (a compressed folder), unzip it, and put the folder somewhere it can stay.
+
+### Download the zip file
+
+1. At the top of this page, click the green **Code** button.
+2. At the bottom of the menu that opens, click **Download ZIP**.
+3. Your browser saves a file ending in `.zip`, usually in your **Downloads** folder.
+
+The zip holds the game file, this README, and the theme preview pictures. You only need the game file, the one ending in `.html`.
+
+> [!TIP]
+> Don't right-click the game file in the GitHub file list and choose "Save link as." That saves GitHub's web page, not the game. If you'd rather download only the game file, click its name in the list, then click the **Download raw file** button (a down arrow) near the top right of the file view.
+
+### Unzip it on Windows
+
+A zip file has to be unzipped ("extracted") before you use it. If you double-click a zip, Windows lets you look inside, but the files aren't really saved anywhere yet, and OBS can't load them properly from there.
+
+1. Open **File Explorer** and go to your **Downloads** folder.
+2. Find the zip file. It has a zipper on its icon, or "Compressed (zipped) Folder" in the Type column.
+3. Right-click it and choose **Extract All…**
+4. In the window that opens, click **Extract**.
+5. A new, normal folder with the same name opens. That's the one you'll use.
+
+You can delete the zip file afterward.
+
+### Unzip it on a Mac
+
+1. Open **Finder** and go to your **Downloads** folder.
+2. Double-click the zip file. Your Mac unzips it right away and puts a normal folder with the same name next to it.
+
+If you downloaded with Safari, it may have unzipped the file for you already. In that case you'll see a folder in Downloads and no zip file, and you can skip this step.
+
+You can delete the zip file afterward.
+
+### Move it to a permanent folder
+
+OBS loads the game from wherever it is each time you stream, so put it somewhere you won't move or tidy away.
+
+1. Open your **Documents** folder and make a new folder named `Stream Overlays`.
+   - Windows: right-click an empty spot, then choose **New > Folder**.
+   - Mac: right-click an empty spot, then choose **New Folder**.
+2. Drag the unzipped folder from Downloads into `Stream Overlays`.
+3. Open it and find the game file, ending in `.html`. If your computer hides file endings, it's the one with a web browser icon.
 
 You don't need to edit the file to start playing. Your channel name goes in the gear menu in the next step.
+
+> [!NOTE]
+> If you move or rename the folder later, OBS loses track of the game. Open the source's Properties, click **Browse**, and choose the game file again.
+
+**Getting a newer version later:** download and unzip the new zip the same way, then replace the old game file with the new one, keeping the same name and folder. Your channel, colors, and leaderboard are saved in OBS, not in the file, so they carry over. If you edited settings in the old file (like your Google Sheet link or bot settings), copy them into the new file before you replace it.
 
 ## Step 2: Add it to OBS and set your channel
 
 **Add the browser source**
 
 1. In OBS, click **+** under Sources and choose **Browser**. Name it "Word Scramble."
-2. Check **Local file**, click **Browse**, and select the game file.
+2. Check **Local file**, click **Browse**, go to the folder from [Step 1](#move-it-to-a-permanent-folder), and select the game file (the one ending in `.html`).
 3. Set **Width** to `1000` and **Height** to `900`. This leaves room for the Large size, the Wide bar layout, and the gear menu. Empty space is transparent. (The gear menu scrolls if the source is shorter.)
 4. **Uncheck** "Shutdown source when not visible." If it stays checked, hiding the source stops the game, and guesses made while it's hidden are missed.
 5. Click **OK**, then drag and resize the game where you want it in your scene.
@@ -308,7 +359,7 @@ Everything you need for basic play is in the gear menu. These settings in the **
 
 | Setting | What it does | Default |
 | --- | --- | --- |
-| `CHANNEL` | Starting channel, used only if none is set in the gear menu | `your_channel_name` |
+| `DEFAULT_CHANNEL` | Starting channel, used only if none is set in the gear menu | `your_channel_name` |
 | `REVEAL_EVERY_SEC` | Starting seconds between letter reveals (the gear menu can change it later) | `40` |
 | `PAUSE_BETWEEN_WORDS_SEC` | How long the answer stays up after a win | `8` |
 | `LEADERBOARD_SIZE` | How many names the leaderboard shows | `3` |
@@ -334,7 +385,9 @@ The game reads chat without logging in, so you never need to enter a password or
 | Problem | Fix |
 | --- | --- |
 | Says "Set your Twitch channel in the gear menu" | Open the gear menu, type your channel in **Twitch channel**, and click **Save and restart**. |
-| Stuck on "Connecting to chat" | Check the channel name spelling (no `#`) in the gear menu and your internet connection, then refresh the source. |
+| Says "Can't join #name. Check the name in the gear menu." | Twitch didn't recognize the channel. Check the spelling in **Twitch channel** and click **Save and restart**. You can type `name`, `@name`, or paste your twitch.tv link. |
+| Says "Twitch says: …" | Twitch refused to join that channel, for example because it doesn't exist. Check the name in the gear menu. |
+| Stuck on "Connecting to #name…" | Check your internet connection, then refresh the source. After 15 seconds the overlay says if the channel name is the problem. |
 | Correct guesses don't count | Make sure the guesser isn't in `IGNORE_USERS`. The word must appear as its own word in the message. |
 | Changes to the file don't show | Properties > **Refresh cache of current page**. |
 | Can't find the gear | Turn the source's visibility on, open **Interact**, and hover over the overlay's top-right corner. |
